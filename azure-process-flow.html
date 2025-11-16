@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Microsoft Azure Deployment Process Flow</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --bg: #020617;
+      --card: #0b1120;
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.15);
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --border: #1f2937;
+      --radius: 14px;
+      --transition: 0.18s ease-out;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top, #020617 0, #000 65%);
+      color: var(--text);
+      padding: 32px 12px 40px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .wrapper {
+      max-width: 1100px;
+      width: 100%;
+    }
+
+    h1 {
+      font-size: 26px;
+      text-align: center;
+      margin: 0 0 8px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .subtitle {
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 24px;
+    }
+
+    .flow-shell {
+      background: radial-gradient(circle at top left, #020617 0, #020617 60%);
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      padding: 20px 20px 16px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.6);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .flow-shell::before {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      background:
+        radial-gradient(circle at top left, rgba(37, 99, 235, 0.16), transparent 60%),
+        radial-gradient(circle at bottom right, rgba(34, 197, 94, 0.12), transparent 60%);
+      pointer-events: none;
+      mix-blend-mode: screen;
+      opacity: 0.9;
+    }
+
+    .flow-header {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .flow-title {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .flow-meta {
+      font-size: 12px;
+      color: var(--muted);
+      max-width: 420px;
+      text-align: right;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      font-size: 11px;
+      color: var(--muted);
+      background: radial-gradient(circle at top, #020617 0, #020617 70%);
+    }
+
+    .pill-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: radial-gradient(circle at center, #22c55e 0, #15803d 40%, #052e16 100%);
+      box-shadow: 0 0 10px rgba(34, 197, 94, 0.9);
+    }
+
+    .flow-line-label {
+      position: relative;
+      z-index: 1;
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      margin-bottom: 6px;
+    }
+
+    .flow-line {
+      position: relative;
+      z-index: 1;
+      height: 2px;
+      width: 100%;
+      border-radius: 999px;
+      background: linear-gradient(
+        to right,
+        rgba(148, 163, 184, 0.4),
+        rgba(37, 99, 235, 0.8),
+        rgba(148, 163, 184, 0.4)
+      );
+      margin-bottom: 18px;
+    }
+
+    .flow-track {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(75, 85, 99, 0.9) transparent;
+    }
+
+    .flow-track::-webkit-scrollbar {
+      height: 7px;
+    }
+
+    .flow-track::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .flow-track::-webkit-scrollbar-thumb {
+      background: rgba(75, 85, 99, 0.9);
+      border-radius: 999px;
+    }
+
+    .step-card {
+      min-width: 170px;
+      max-width: 200px;
+      background: radial-gradient(circle at top, #020617 0, #020617 75%);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      padding: 10px 10px 9px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.75);
+      position: relative;
+      cursor: pointer;
+      transition:
+        transform var(--transition),
+        box-shadow var(--transition),
+        border-color var(--transition),
+        background var(--transition);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .step-card::before {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      border-radius: inherit;
+      border: 0;
+      opacity: 0;
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.9), transparent 40%);
+      mix-blend-mode: screen;
+      transition: opacity var(--transition);
+      pointer-events: none;
+    }
+
+    .step-card:hover {
+      transform: translateY(-3px) scale(1.02);
+      border-color: rgba(96, 165, 250, 0.9);
+      background: radial-gradient(circle at top, #020617 0, #020617 60%);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.9);
+    }
+
+    .step-card:hover::before {
+      opacity: 0.35;
+    }
+
+    .step-card.active {
+      border-color: rgba(96, 165, 250, 1);
+      box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.9), 0 20px 44px rgba(0, 0, 0, 0.95);
+    }
+
+    .step-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: radial-gradient(circle at top, #60a5fa 0, #1d4ed8 65%);
+      border: 1px solid rgba(96, 165, 250, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 600;
+      color: #e5f0ff;
+      box-shadow: 0 0 12px rgba(59, 130, 246, 0.9);
+      flex-shrink: 0;
+    }
+
+    .step-title {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .step-meta {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .step-footer {
+      margin-top: 2px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 10px;
+      color: rgba(148, 163, 184, 0.85);
+    }
+
+    .step-tag {
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid rgba(75, 85, 99, 0.9);
+      font-size: 10px;
+    }
+
+    .arrow {
+      flex: 0 0 auto;
+      width: 40px;
+      height: 2px;
+      background: linear-gradient(to right, rgba(148, 163, 184, 0.5), rgba(37, 99, 235, 0.9));
+      position: relative;
+      opacity: 0.85;
+    }
+
+    .arrow::after {
+      content: "";
+      position: absolute;
+      right: -4px;
+      top: 50%;
+      transform: translateY(-50%);
+      border-style: solid;
+      border-width: 4px 0 4px 7px;
+      border-color: transparent transparent transparent rgba(37, 99, 235, 0.95);
+    }
+
+    /* Details panel */
+    .details {
+      position: relative;
+      z-index: 1;
+      margin-top: 20px;
+      background: radial-gradient(circle at top, #020617 0, #020617 70%);
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      padding: 12px 14px 10px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.7);
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .details-title {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .details-sub {
+      font-size: 12px;
+      margin-bottom: 10px;
+    }
+
+    .details-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px 14px;
+    }
+
+    .details-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: rgba(148, 163, 184, 0.9);
+      margin-bottom: 2px;
+    }
+
+    .details-value {
+      font-size: 13px;
+      color: #e5e7eb;
+    }
+
+    @media (max-width: 720px) {
+      .flow-header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .flow-meta {
+        text-align: left;
+      }
+
+      .details-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <h1>Microsoft Azure Deployment Process</h1>
+    <p class="subtitle">
+      High-level process flow from subscription request to live, monitored workloads.
+    </p>
+
+    <div class="flow-shell">
+      <div class="flow-header">
+        <div class="flow-title">Deployment Process Flow Map</div>
+        <div class="flow-meta">
+          Click any step to see its purpose, inputs, and outputs.
+          <span class="pill" style="margin-left:8px;">
+            <span class="pill-dot"></span> Azure onboarding lane
+          </span>
+        </div>
+      </div>
+
+      <div class="flow-line-label">End-to-end flow</div>
+      <div class="flow-line"></div>
+
+      <div class="flow-track" id="flowTrack">
+        <!-- 1. Subscription Request -->
+        <div class="step-card active"
+             data-title="Subscription Request"
+             data-purpose="Customer initiates a new Azure subscription in the portal."
+             data-inputs="Selected offer, tenant type, basic contact details."
+             data-outputs="Structured subscription request waiting for validation."
+             data-tag="Start">
+          <div class="step-header">
+            <div class="step-icon">1</div>
+            <div class="step-title">Subscription Request</div>
+          </div>
+          <div class="step-meta">
+            Customer chooses an Azure offer and submits a subscription request.
+          </div>
+          <div class="step-footer">
+            <span class="step-tag">Intake</span>
+            <span>Step 1/7</span>
+          </div>
+        </div>
+
+        <div class="arrow"></div>
+
+        <!-- 2. Verification -->
+        <div class="step-card"
+             data-title="Identity & Payment Verification"
+             data-purpose="Validate customer identity and payment method to reduce fraud."
+             data-inputs="Payment card, billing address, legal entity information, risk signals."
+             data-outputs="Approved or rejected subscription with risk score."
+             data-tag="Control">
+          <div class="step-header">
+            <div class="step-icon">2</div>
+            <div class="step-title">Verification</div>
+          </div>
+          <div class="step-meta">
+            Identity, payment, and risk checks ensure a legitimate subscription.
+          </div>
+          <div class="step-footer">
+            <span class="step-tag">Gate</span>
+            <span>Step 2/7</span>
+          </div>
+        </div>
+
+        <div class="arrow"></div>
+
+        <!-- 3. ARM Provisioning -->
+        <div class="step-card"
+             data-title="Azure Resource Manager Provisioning"
+             data-purpose="Azure Resource Manager creates the subscription and core objects."
+             data-inputs="Validated subscription request, tenant information, region."
+             data-outputs="Active subscription object bound to the customer tenant."
+             data-tag="Automation">
+          <div class="step-header">
+            <div class="step-icon">3</div>
+            <div class="step-title">ARM Provisioning</div>
+          </div>
+          <div class="step-meta">
+            ARM APIs instantiate the subscription and associate it to the tenant.
+          </div>
+          <div class="step-footer">
+            <span class="step-tag">Provision</span>
+            <span>Step 3/7</span>
+          </div>
+        </div>
+
+        <div class="arrow"></div>
+
+        <!-- 4. Security/Compliance Validation -->
+        <div class="step-card"
+             data-title="Security & Compliance Validation"
+             data-purpose="Apply baseline security and compliance controls to the new environment."
+             data-inputs="Org policies, regional compliance rules, default security baselines."
+             data-outputs="Aligned subscription with initial policy and guardrails in place."
+             data-tag="Risk">
+          <div class="step-header">
+            <div class="step-icon">4</div>
+            <div class="step-title">Security / Compliance</div>
+          </div>
+          <div class="step-meta">
+            Policies, guardrails, and region-specific rules are evaluated and applied.
+          </div>
+          <div class="step-footer">
+            <span class="step-tag">Guardrails</span>
+            <span>Step 4/7</span>
+          </div>
+        </div>
+
+        <div class="arrow"></div>
+
+        <!-- 5. Tenant Configuration -->
+        <div class="step-card"
+             data-title="Tenant Configuration"
+             data-purpose="Prepare tenant structure, roles, and resource groups."
+             data-inputs="Customer choices (region, naming), identity model, governance settings."
+             data-outputs="Configured resource groups, RBAC structure, baseline settings."
+             data-tag="Setup">
+          <div class="step-header">
+            <div class="step-icon">5</div>
+            <div class="step-title">Tenant Configuration</div>
+          </div>
+          <div class="step-meta">
+            Resource groups, RBAC roles, and baseline configuration are created.
+          </div>
+          <div class="step-footer">
+            <span class="step-tag">Structure</span>
+            <span>Step 5/7</span>
+          </div>
+        </div>
+
+        <div class="arrow"></div>
+
+        <!-- 6. Onboarding Wizard -->
+        <div class="step-card"
+             data-title="Onboarding Wizard"
+             data-purpose="Guide the customer through recommended templates and first deployments."
+             data-inputs="Best-practice templates, recommended architectures, customer use case."
+             data-outputs="Configured deployments ready to execute."
+             data-tag="Guidance">
+          <div class="step-header">
+            <div class="step-icon">6</div>
+            <div class="step-title">Onboarding Wizard</div>
+          </div>
+          <div class="step-meta">
+            Portal wizard suggests templates and configuration paths for first workloads.
+          </div>
+          <div class="step-footer">
+            <span class="step-tag">Enablement</span>
+            <span>Step 6/7</span>
+          </div>
+        </div>
+
+        <div class="arrow"></div>
+
+        <!-- 7. Deployment & Monitoring -->
+        <div class="step-card"
+             data-title="Deployment & Monitoring"
+             data-purpose="Execute deployments and start continuous monitoring of workloads."
+             data-inputs="Deployment templates, parameters, monitoring configuration."
+             data-outputs="Running resources with live telemetry and alerting."
+             data-tag="Operate">
+          <div class="step-header">
+            <div class="step-icon">7</div>
+            <div class="step-title">Deployment → Monitoring</div>
+          </div>
+          <div class="step-meta">
+            Workloads are deployed, monitored, and managed through Azure tooling.
+          </div>
+          <div class="step-footer">
+            <span class="step-tag">Run</span>
+            <span>Step 7/7</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Details panel -->
+      <div class="details" id="details">
+        <div class="details-title" id="detailsTitle">
+          Subscription Request
+        </div>
+        <div class="details-sub" id="detailsPurpose">
+          Customer initiates a new Azure subscription in the portal.
+        </div>
+        <div class="details-grid">
+          <div>
+            <div class="details-label">Key Inputs</div>
+            <div class="details-value" id="detailsInputs">
+              Selected offer, tenant type, basic contact details.
+            </div>
+          </div>
+          <div>
+            <div class="details-label">Key Outputs</div>
+            <div class="details-value" id="detailsOutputs">
+              Structured subscription request waiting for validation.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const cards = document.querySelectorAll(".step-card");
+    const detailsTitle = document.getElementById("detailsTitle");
+    const detailsPurpose = document.getElementById("detailsPurpose");
+    const detailsInputs = document.getElementById("detailsInputs");
+    const detailsOutputs = document.getElementById("detailsOutputs");
+
+    function clearActive() {
+      cards.forEach((c) => c.classList.remove("active"));
+    }
+
+    cards.forEach((card) => {
+      card.addEventListener("click", () => {
+        clearActive();
+        card.classList.add("active");
+
+        detailsTitle.textContent = card.dataset.title || "";
+        detailsPurpose.textContent = card.dataset.purpose || "";
+        detailsInputs.textContent = card.dataset.inputs || "";
+        detailsOutputs.textContent = card.dataset.outputs || "";
+      });
+
+      card.setAttribute("tabindex", "0");
+      card.addEventListener("keypress", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          card.click();
+        }
+      });
+    });
+  </script>
+</body>
+</html>
